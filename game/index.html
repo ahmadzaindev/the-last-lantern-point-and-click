@@ -84,22 +84,22 @@
     opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
-  .win-panel{position:absolute;inset:0;display:none;place-items:center;z-index:9;
-    background:radial-gradient(700px 420px at 50% 45%,rgba(11,18,34,.25),rgba(11,18,34,.72))}
+  .win-panel{position:absolute;inset:0;display:none;place-items:start center;padding-top:14px;z-index:9;
+    background:radial-gradient(760px 460px at 50% 45%,rgba(11,18,34,.08),rgba(11,18,34,.46))}
   .win-panel.show{display:grid}
-  .win-card{width:min(520px,88%);background:linear-gradient(180deg,#24335c,#18264a);
-    border:1px solid rgba(255,184,77,.65);border-radius:18px;padding:22px 24px;text-align:center;
+  .win-card{width:min(452px,88%);background:linear-gradient(180deg,#24335c,#18264a);
+    border:1px solid rgba(255,184,77,.65);border-radius:18px;padding:16px 22px;text-align:center;
     box-shadow:0 24px 60px rgba(0,0,0,.6);animation:rise .5s ease both}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  .win-card h2{margin:0 0 6px;font-size:clamp(22px,3.4vw,32px);color:var(--amber-soft);letter-spacing:.03em}
+  .win-card h2{margin:0 0 4px;font-size:clamp(20px,3vw,28px);color:var(--amber-soft);letter-spacing:.03em}
   .win-card p{margin:6px 0;color:var(--ink);font-size:15.5px}
   .win-card .quote{font-style:italic;color:var(--ink-dim)}
-  .win-list{list-style:none;margin:14px auto 6px;padding:0;max-width:320px;text-align:left;font-size:15px}
+  .win-list{list-style:none;margin:9px auto 4px;padding:0;max-width:320px;text-align:left;font-size:15px}
   .win-list li{padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.12)}
   .win-list li:last-child{border-bottom:0}
   .win-list .ok{color:var(--green);font-weight:800;margin-right:8px}
   .win-stats{color:var(--ink-dim);font-size:13px}
-  .again-btn{margin-top:14px;background:linear-gradient(180deg,#ffc46b,#f59e2e);color:#2a1a05;border:0;
+  .again-btn{margin-top:9px;background:linear-gradient(180deg,#ffc46b,#f59e2e);color:#2a1a05;border:0;
     border-radius:12px;padding:11px 26px;font-size:16px;font-weight:800;cursor:pointer;
     box-shadow:0 8px 22px rgba(245,158,46,.35)}
   .again-btn:hover{filter:brightness(1.06)}
@@ -172,10 +172,31 @@
   #socket.hint{animation:sock 1s ease-in-out 3}
   @keyframes sock{0%,100%{opacity:.35}50%{opacity:1}}
   #train{transition:transform 3.9s cubic-bezier(.35,.6,.45,1)}
+  .wheelspin{animation:wheelspin .55s linear infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes wheelspin{to{transform:rotate(360deg)}}
+  .streak{animation:streak .5s linear infinite}
+  @keyframes streak{from{transform:translateX(26px);opacity:.55}to{transform:translateX(-30px);opacity:0}}
+  .puff{animation:puff 1.5s ease-out infinite;opacity:0}
+  @keyframes puff{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:.5}100%{opacity:0;transform:translate(-34px,-30px) scale(1.5)}}
+  .swing{animation:swing 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0%}
+  @keyframes swing{0%,100%{transform:rotate(3.5deg)}50%{transform:rotate(-3.5deg)}}
+  .drip{animation:drip 1.7s ease-in infinite;opacity:0}
+  @keyframes drip{0%{opacity:0;transform:translateY(0)}18%{opacity:.85}82%{opacity:.85}100%{opacity:0;transform:translateY(46px)}}
+  .halo{opacity:0;transition:opacity .25s ease}
+  .flashing .halo{animation:fla .8s steps(1) infinite}
+  #darto .smile,#darto .happyeyes{display:none}
+  #darto.celebrate .smile{display:block}
+  #darto.celebrate .mouth,#darto.celebrate .eyes{display:none}
+  #darto.celebrate .happyeyes{display:block}
+  #armR{transition:transform .6s ease;transform-box:fill-box;transform-origin:12% 8%}
+  #darto.celebrate #armR{transform:rotate(-32deg)}
+  #skyflash{animation:skyflash 12s linear infinite;pointer-events:none}
+  @keyframes skyflash{0%,93.5%,95.5%,100%{opacity:0}94%{opacity:.13}94.6%{opacity:.04}95%{opacity:.09}}
+  .pool{animation:glowp 2.6s ease-in-out infinite}
   .winburst{animation:burst 1.6s ease-out both}
   @keyframes burst{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}
   @media (prefers-reduced-motion: reduce){
-    .bob,.flame,.steam,.smoke,.tail,.ripple,.hotspot .ring,.hotspot.next .ring,.hotspot.nudge .ring{animation:none}
+    .bob,.flame,.steam,.smoke,.tail,.ripple,.hotspot .ring,.hotspot.next .ring,.hotspot.nudge .ring,.wheelspin,.streak,.puff,.swing,.drip,#skyflash{animation:none}
     #darto,#arm,#train{transition-duration:.01s}
   }
 </style>
@@ -240,6 +261,7 @@
 
       <!-- sky, moon, hills, village -->
       <rect width="1280" height="720" fill="url(#sky)"/>
+      <rect id="skyflash" width="1280" height="430" fill="#cfe0ff" opacity="0"/>
       <circle cx="1130" cy="92" r="95" fill="url(#moonGlow)"/>
       <circle cx="1130" cy="92" r="30" fill="#e8efff"/>
       <circle cx="1118" cy="84" r="6" fill="#c9d6f2"/><circle cx="1142" cy="102" r="4" fill="#c9d6f2"/>
@@ -315,6 +337,10 @@
           <circle class="smoke" cx="268" cy="188" r="9"/><circle class="smoke" cx="268" cy="188" r="12" style="animation-delay:1.6s"/>
           <circle class="smoke" cx="268" cy="188" r="8" style="animation-delay:3.1s"/>
         </g>
+        <g stroke="#a9c6e8" stroke-width="2.2" stroke-linecap="round">
+          <path class="drip" d="M64 284 v9"/><path class="drip" d="M150 276 v9" style="animation-delay:.5s"/>
+          <path class="drip" d="M238 276 v9" style="animation-delay:1.1s"/><path class="drip" d="M312 284 v9" style="animation-delay:.8s"/>
+        </g>
         <rect x="120" y="238" width="130" height="26" rx="4" fill="#2f2314"/>
         <text x="185" y="257" text-anchor="middle" font-size="16" font-weight="700" fill="#ffd9a0" letter-spacing="3">POS JAGA</text>
         <!-- warm window -->
@@ -322,6 +348,7 @@
         <rect x="66" y="292" width="66" height="74" rx="4" fill="none" stroke="#3a2a16" stroke-width="5"/>
         <path d="M99 292 V366 M66 329 H132" stroke="#3a2a16" stroke-width="4"/>
         <polygon points="66,366 132,366 190,520 30,520" fill="#ffb84d" opacity=".10"/>
+        <ellipse cx="105" cy="545" rx="52" ry="7" fill="#ffb84d" opacity=".16"/>
         <!-- clock -->
         <circle cx="268" cy="318" r="21" fill="#f4ead2" stroke="#3a2a16" stroke-width="4"/>
         <path id="clockHand" d="M268 318 L268 304" stroke="#333" stroke-width="3" stroke-linecap="round"/>
@@ -410,6 +437,8 @@
         <rect x="1012" y="344" width="28" height="100" fill="#2c3a5c"/>
         <g id="crossLights">
           <rect x="1050" y="300" width="56" height="34" rx="6" fill="#1d2742" stroke="#0e1730" stroke-width="3"/>
+          <circle class="halo" cx="1066" cy="317" r="20" fill="url(#lampGlow)"/>
+          <circle class="halo" cx="1090" cy="317" r="20" fill="url(#lampGlow)" style="animation-delay:.4s"/>
           <circle class="lamp lamp-a" cx="1066" cy="317" r="9" fill="#ff5147" opacity=".2"/>
           <circle class="lamp lamp-b" cx="1090" cy="317" r="9" fill="#ff5147" opacity=".2"/>
           <path d="M1050 334 L1078 300 M1106 334 L1078 300" stroke="#f4ead2" stroke-width="4"/>
@@ -431,61 +460,112 @@
         <text x="1026" y="507" text-anchor="middle" font-size="12" font-weight="700" fill="#ffd9a0">PERLINTASAN</text>
       </g>
 
+      <circle id="winBurst" cx="1026" cy="404" r="60" fill="url(#lampGlow)" opacity="0"/>
+      <rect width="1280" height="720" filter="url(#paper)" opacity=".5"/>
+      <rect width="1280" height="720" fill="url(#vig)"/>
+
+      <!-- train: drawn above the vignette so the win shot reads clearly -->
+      <g id="train" transform="translate(-900,0)" opacity="0">
+        <polygon points="862,516 1080,448 1080,612 862,544" fill="url(#beam)"/>
+        <g stroke="#cfe0ff" stroke-width="3" stroke-linecap="round" opacity=".5">
+          <path class="streak" d="M-40 470 H70"/><path class="streak" d="M-70 512 H40" style="animation-delay:.18s"/>
+          <path class="streak" d="M-30 552 H80" style="animation-delay:.32s"/>
+        </g>
+        <g fill="#e8eefc">
+          <circle class="puff" cx="806" cy="420" r="13"/><circle class="puff" cx="806" cy="420" r="17" style="animation-delay:.5s"/>
+          <circle class="puff" cx="806" cy="420" r="11" style="animation-delay:1s"/>
+        </g>
+        <!-- freight wagons with containers -->
+        <g>
+          <rect x="0" y="492" width="190" height="72" rx="6" fill="#8c3b2e"/>
+          <rect x="0" y="492" width="190" height="14" fill="#a34a38"/>
+          <g stroke="#6e2b20" stroke-width="3"><path d="M32 506 V564 M64 506 V564 M96 506 V564 M128 506 V564 M160 506 V564"/></g>
+          <text x="95" y="542" text-anchor="middle" font-size="15" font-weight="800" fill="#f6d9b8" letter-spacing="2">KERETA BARANG</text>
+          <rect x="204" y="492" width="190" height="72" rx="6" fill="#1f6f6b"/>
+          <rect x="204" y="492" width="190" height="14" fill="#2a8a84"/>
+          <g stroke="#15504c" stroke-width="3"><path d="M236 506 V564 M268 506 V564 M300 506 V564 M332 506 V564 M364 506 V564"/></g>
+          <rect x="408" y="492" width="190" height="72" rx="6" fill="#c08a2d"/>
+          <rect x="408" y="492" width="190" height="14" fill="#d8a544"/>
+          <g stroke="#8f651f" stroke-width="3"><path d="M440 506 V564 M472 506 V564 M504 506 V564 M536 506 V564 M568 506 V564"/></g>
+          <text x="503" y="542" text-anchor="middle" font-size="15" font-weight="800" fill="#fff3d6" letter-spacing="2">LAST FREIGHT</text>
+          <rect x="0" y="560" width="598" height="10" fill="#141f3a"/>
+        </g>
+        <!-- locomotive -->
+        <g>
+          <rect x="612" y="470" width="268" height="96" rx="12" fill="#1d7f9c"/>
+          <rect x="612" y="470" width="268" height="24" rx="10" fill="#f2e3c2"/>
+          <rect x="612" y="522" width="268" height="12" fill="#f59e2e"/>
+          <rect x="776" y="428" width="86" height="52" rx="8" fill="#1d7f9c"/>
+          <rect x="776" y="428" width="86" height="12" rx="6" fill="#f2e3c2"/>
+          <rect x="786" y="444" width="28" height="24" rx="3" fill="#ffca7a"/>
+          <rect x="822" y="444" width="28" height="24" rx="3" fill="#ffca7a"/>
+          <rect x="640" y="500" width="90" height="16" rx="4" fill="#12566b"/>
+          <g fill="#ffca7a"><circle cx="652" cy="508" r="4"/><circle cx="672" cy="508" r="4"/><circle cx="692" cy="508" r="4"/><circle cx="712" cy="508" r="4"/></g>
+          <text x="686" y="552" text-anchor="middle" font-size="17" font-weight="800" fill="#f2e3c2" letter-spacing="1">CC 2047</text>
+          <rect x="796" y="404" width="20" height="26" rx="4" fill="#26355c"/>
+          <circle cx="864" cy="530" r="34" fill="url(#lampGlow)"/>
+          <circle cx="864" cy="530" r="13" fill="#fff3c4" stroke="#d9a441" stroke-width="3"/>
+          <rect x="612" y="560" width="268" height="10" fill="#141f3a"/>
+        </g>
+        <!-- wheels with spinning spokes -->
+        <g fill="#0e1730" stroke="#43557c" stroke-width="3">
+          <g><circle cx="48" cy="582" r="15"/><g class="wheelspin" stroke="#8fa3cc" stroke-width="3"><path d="M48 569 V595 M35 582 H61"/></g></g>
+          <g><circle cx="146" cy="582" r="15"/><g class="wheelspin" stroke="#8fa3cc" stroke-width="3"><path d="M146 569 V595 M133 582 H159"/></g></g>
+          <g><circle cx="252" cy="582" r="15"/><g class="wheelspin" stroke="#8fa3cc" stroke-width="3"><path d="M252 569 V595 M239 582 H265"/></g></g>
+          <g><circle cx="350" cy="582" r="15"/><g class="wheelspin" stroke="#8fa3cc" stroke-width="3"><path d="M350 569 V595 M337 582 H363"/></g></g>
+          <g><circle cx="456" cy="582" r="15"/><g class="wheelspin" stroke="#8fa3cc" stroke-width="3"><path d="M456 569 V595 M443 582 H469"/></g></g>
+          <g><circle cx="554" cy="582" r="15"/><g class="wheelspin" stroke="#8fa3cc" stroke-width="3"><path d="M554 569 V595 M541 582 H567"/></g></g>
+          <g><circle cx="656" cy="584" r="17"/><g class="wheelspin" stroke="#aebfe2" stroke-width="3"><path d="M656 569 V599 M641 584 H671"/></g></g>
+          <g><circle cx="820" cy="584" r="17"/><g class="wheelspin" stroke="#aebfe2" stroke-width="3"><path d="M820 569 V599 M805 584 H835"/></g></g>
+        </g>
+        <g fill="#ffb84d" opacity=".8">
+          <circle class="puff" cx="656" cy="598" r="3"/><circle class="puff" cx="820" cy="598" r="3" style="animation-delay:.4s"/>
+        </g>
+        <ellipse cx="740" cy="612" rx="180" ry="8" fill="#ffca7a" opacity=".14"/>
+        <ellipse cx="300" cy="610" rx="220" ry="7" fill="#9fc6d8" opacity=".10"/>
+      </g>
+
       <!-- Pak Darto -->
       <g id="darto" transform="translate(440,0)">
         <g class="flip" id="dartoFlip">
           <ellipse cx="0" cy="536" rx="46" ry="9" fill="#000" opacity=".4"/>
+          <ellipse class="pool" cx="30" cy="538" rx="118" ry="15" fill="url(#lampGlow)" opacity=".55"/>
+          <ellipse cx="34" cy="546" rx="46" ry="6" fill="url(#lampGlow)" opacity=".4"/>
           <g class="bob">
             <path d="M-14 470 L-18 530 h16 l4 -44 l6 44 h16 L12 470 Z" fill="#33415e"/>
             <path d="M-24 530 h20 v7 h-22 Z M4 530 h20 v7 H2 Z" fill="#241a10"/>
             <path d="M-26 396 Q0 384 26 396 L20 472 Q0 480 -20 472 Z" fill="url(#batik)"/>
             <path d="M-26 400 L-44 448 q-2 8 6 9 l8 1 L-16 416 Z" fill="url(#batik)"/>
-            <path d="M26 400 L46 440 q3 8 -5 10 l-8 1 L16 416 Z" fill="url(#batik)"/>
-            <circle cx="-38" cy="458" r="7" fill="#c98d5f"/><circle cx="42" cy="450" r="7" fill="#c98d5f"/>
+            <g id="armR">
+              <path d="M26 400 L46 440 q3 8 -5 10 l-8 1 L16 416 Z" fill="url(#batik)"/>
+              <circle cx="42" cy="450" r="7" fill="#c98d5f"/>
+            </g>
+            <circle cx="-38" cy="458" r="7" fill="#c98d5f"/>
             <circle cx="0" cy="362" r="27" fill="#d9a06b"/>
             <path d="M-27 356 a27 27 0 0 1 54 0 l0 -6 a27 20 0 0 0 -54 0 Z" fill="#1c1c22"/>
             <rect x="-28" y="348" width="56" height="9" rx="4" fill="#26262e"/>
-            <circle cx="-9" cy="364" r="3" fill="#26221c"/><circle cx="10" cy="364" r="3" fill="#26221c"/>
+            <g class="eyes"><circle cx="-9" cy="364" r="3" fill="#26221c"/><circle cx="10" cy="364" r="3" fill="#26221c"/></g>
+            <g class="happyeyes" stroke="#26221c" stroke-width="2.6" fill="none" stroke-linecap="round">
+              <path d="M-14 365 q5 -5 10 0"/><path d="M5 365 q5 -5 10 0"/>
+            </g>
             <path d="M-13 378 q13 7 26 0 q-3 8 -13 8 q-10 0 -13 -8" fill="#3a2c20"/>
-            <path d="M-8 392 q8 5 16 0" stroke="#8a5a35" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path class="mouth" d="M-8 392 q8 5 16 0" stroke="#8a5a35" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path class="smile" d="M-10 390 q10 9 20 0" stroke="#7a4520" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle class="smile" cx="-17" cy="378" r="4" fill="#e8a06b" opacity=".65"/><circle class="smile" cx="18" cy="378" r="4" fill="#e8a06b" opacity=".65"/>
             <!-- lantern in right hand -->
-            <g transform="translate(52,452)">
-              <circle class="glowpulse" cx="0" cy="16" r="58" fill="url(#lampGlow)"/>
+            <g class="swing"><g transform="translate(52,452)">
+              <circle class="glowpulse" cx="0" cy="16" r="82" fill="url(#lampGlow)"/>
+              <circle class="glowpulse" cx="0" cy="16" r="40" fill="url(#lampGlow)"/>
               <path d="M0 0 v8" stroke="#222" stroke-width="3"/>
               <rect x="-11" y="8" width="22" height="30" rx="4" fill="#2c2c34"/>
               <rect x="-7" y="13" width="14" height="20" rx="3" fill="#ffca7a" opacity=".9"/>
               <circle class="flame" cx="0" cy="24" r="5" fill="#fff0c0"/>
-            </g>
+            </g></g>
           </g>
         </g>
       </g>
 
-      <!-- train -->
-      <g id="train" transform="translate(-760,0)" opacity="0">
-        <polygon points="330,540 760,600 760,650 330,580" fill="url(#beam)"/>
-        <g>
-          <rect x="0" y="478" width="150" height="86" rx="8" fill="#26355c"/>
-          <rect x="160" y="478" width="150" height="86" rx="8" fill="#2e4069"/>
-          <rect x="320" y="470" width="170" height="94" rx="10" fill="#1d2742"/>
-          <rect x="430" y="440" width="60" height="44" rx="6" fill="#26355c"/>
-          <g fill="#ffca7a">
-            <rect x="18" y="494" width="22" height="18"/><rect x="56" y="494" width="22" height="18"/><rect x="94" y="494" width="22" height="18"/>
-            <rect x="178" y="494" width="22" height="18"/><rect x="216" y="494" width="22" height="18"/><rect x="254" y="494" width="22" height="18"/>
-            <rect x="442" y="450" width="34" height="24"/>
-          </g>
-          <circle cx="492" cy="548" r="13" fill="#ffe9b8"/>
-          <circle cx="492" cy="548" r="30" fill="url(#lampGlow)"/>
-          <g fill="#0e1730">
-            <circle cx="40" cy="572" r="13"/><circle cx="110" cy="572" r="13"/><circle cx="200" cy="572" r="13"/>
-            <circle cx="270" cy="572" r="13"/><circle cx="360" cy="574" r="14"/><circle cx="450" cy="574" r="14"/>
-          </g>
-          <path d="M448 440 q-6 -22 8 -34" stroke="#cfe0ff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".5"/>
-        </g>
-      </g>
 
-      <circle id="winBurst" cx="1026" cy="404" r="60" fill="url(#lampGlow)" opacity="0"/>
-      <rect width="1280" height="720" filter="url(#paper)" opacity=".5"/>
-      <rect width="1280" height="720" fill="url(#vig)"/>
     </svg>
     <canvas id="rain" width="1280" height="720" aria-hidden="true"></canvas>
 
@@ -556,7 +636,7 @@
       hsA=$("hsA"), hsB=$("hsB"), hsC=$("hsC"),
       clockEl=$("clock"), clockHand=$("clockHand");
 
-  var SPOT = { home:440, A:330, B:612, C:920 };
+  var SPOT = { home:440, A:330, B:612, C:920, W:1160 };
   var state, busy=false, clicks=0, startedAt=0, clockMin=2*60+47;
   var typeTimer=null, lineQueue=[], lineDone=null, typing=false, fullLine="";
 
@@ -773,7 +853,7 @@
         winBurst.setAttribute("opacity","1"); winBurst.classList.add("winburst");
         setTimeout(function(){
           train.setAttribute("opacity","1");
-          train.style.transform="translate(820px,0px)"; sfx("train");
+          train.style.transform="translate(220px,0px)"; darto.classList.add("celebrate"); walkTo(SPOT.W,function(){}); sfx("train");
           setTimeout(function(){
             state.won=true; bell.classList.remove("ring"); sfx("win"); refreshHud();
             var secs = startedAt ? Math.max(1,Math.round((Date.now()-startedAt)/1000)) : 0;
@@ -834,7 +914,7 @@
     arm.setAttribute("transform","rotate(76 1026 404)"); arm.classList.remove("flashing");
     crossLights.classList.remove("flashing"); bell.classList.remove("ring");
     crankfit.classList.remove("on"); $("crankSpin").classList.remove("spin");
-    train.setAttribute("opacity","0"); train.style.transition="none"; train.style.transform="translate(-760px,0px)";
+    train.setAttribute("opacity","0"); train.style.transition="none"; train.style.transform="translate(-900px,0px)"; darto.classList.remove("celebrate");
     requestAnimationFrame(function(){ train.style.transition=""; });
     winBurst.classList.remove("winburst"); winBurst.setAttribute("opacity","0");
     $("winPanel").classList.remove("show");
@@ -857,17 +937,32 @@
   setInterval(function(){ if(!state.won){ clockMin++; updateClock(); } },20000);
 
   /* ---------- rain canvas ---------- */
-  var cv=$("rain"), ctx=cv.getContext("2d"), drops=[];
-  for(var i=0;i<150;i++) drops.push({x:Math.random()*1280,y:Math.random()*720,l:12+Math.random()*16,s:9+Math.random()*9,o:.12+Math.random()*.3});
+  var cv=$("rain"), ctx=cv.getContext("2d"), drops=[], splashes=[], rainT=0;
+  for(var i=0;i<260;i++){
+    var near=i>170;
+    drops.push({x:Math.random()*1280,y:Math.random()*720,l:(near?20:11)+Math.random()*16,
+      s:(near?15:8)+Math.random()*9,o:(near?.3:.1)+Math.random()*.28,w:near?2.1:1.2});
+  }
   function rainLoop(){
+    rainT+=0.016;
+    var gust=Math.sin(rainT*0.7)*1.6-1.4; /* wind breathes: slant eases and gusts */
     ctx.clearRect(0,0,1280,720);
-    ctx.lineWidth=1.4; ctx.lineCap="round";
+    ctx.lineCap="round";
     for(var j=0;j<drops.length;j++){
       var d=drops[j];
+      ctx.lineWidth=d.w;
       ctx.strokeStyle="rgba(174,200,235,"+d.o+")";
-      ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(d.x-3,d.y+d.l); ctx.stroke();
-      d.y+=d.s; d.x-=1.6;
+      ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(d.x+gust*1.8,d.y+d.l); ctx.stroke();
+      d.y+=d.s; d.x+=gust;
+      if(d.y>600&&Math.random()<0.012) splashes.push({x:d.x,y:600+Math.random()*90,r:2,a:.5});
       if(d.y>720){ d.y=-20; d.x=Math.random()*1320; }
+    }
+    for(var k=splashes.length-1;k>=0;k--){
+      var sp=splashes[k];
+      ctx.lineWidth=1.2; ctx.strokeStyle="rgba(190,220,245,"+sp.a+")";
+      ctx.beginPath(); ctx.ellipse(sp.x,sp.y,sp.r*2.2,sp.r*0.55,0,0,Math.PI*2); ctx.stroke();
+      sp.r+=0.55; sp.a-=0.03;
+      if(sp.a<=0) splashes.splice(k,1);
     }
     requestAnimationFrame(rainLoop);
   }
@@ -892,14 +987,14 @@
       clicks=2; refreshHud(); toast("⚙️ You got: Crank Handle");
       instantLine("There we go. And here's the crank handle — safe and dry.");
     }else if(name==="win"){
-      state.x=SPOT.C; darto.style.transform="translate("+SPOT.C+"px,0px)";
+      state.x=SPOT.W; darto.style.transform="translate("+SPOT.W+"px,0px)";
       drawer.classList.add("open"); state.hasKey=true; state.boxOpen=true; state.hasCrank=true;
       state.keyUsed=true; state.crankUsed=true; state.won=true;
       padlock.classList.add("fall"); boxdoor.classList.add("open");
       sigRed.setAttribute("opacity","1");
       crankfit.classList.add("on"); arm.setAttribute("transform","rotate(0 1026 404)");
       crossLights.classList.add("flashing"); arm.classList.add("flashing");
-      train.setAttribute("opacity","1"); train.style.transition="none"; train.style.transform="translate(540px,0px)";
+      train.setAttribute("opacity","1"); train.style.transition="none"; train.style.transform="translate(220px,0px)"; darto.classList.add("celebrate");
       clicks=3; startedAt=Date.now()-42000; refreshHud();
       $("winStats").textContent="Finished in 42 seconds · 3 clicks · Pak Darto's cat approves 🐱";
       instantLine("The last train passed safely. Another night, another safe crossing.");
@@ -920,8 +1015,11 @@
     function beaconId(){ var n=document.querySelector(".hotspot.next"); return n?n.id:"none"; }
     function finish(){
       var el=$("test-result"); el.hidden=false;
+      var trainInFrame = train.getAttribute("opacity")==="1" && /translate\(220px/.test(train.style.transform||"");
       var pass = state.won && state.hasKey && state.hasCrank && $("winPanel").classList.contains("show")
-        && beaconSeq.join(",")==="hsA,hsA,hsB,hsB,hsC,none";
+        && beaconSeq.join(",")==="hsA,hsA,hsB,hsB,hsC,none"
+        && trainInFrame && darto.classList.contains("celebrate");
+      log.push("trainInFrame="+trainInFrame+" celebrate="+darto.classList.contains("celebrate"));
       el.textContent=(pass?"TEST PASS":"TEST FAIL")+" | "+log.join(" ; ");
       document.title=(pass?"TEST PASS":"TEST FAIL");
     }
