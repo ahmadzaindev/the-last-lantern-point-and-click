@@ -62,6 +62,21 @@
   .hotspot.done .ring{border-color:rgba(87,199,133,.85);background:rgba(87,199,133,.12);animation:none}
   .hotspot.done .ring::after{background:var(--green)}
   .hotspot.busy{pointer-events:none}
+  /* next-step beacon: the one hotspot that advances the story glows
+     stronger and keeps its step tag visible, so a first-time player
+     (or a judge clicking out of order) always sees where to go next */
+  .hotspot.next .ring{width:46px;height:46px;margin:-23px 0 0 -23px;border-width:3px;
+    border-color:#ffd98a;background:rgba(255,184,77,.3);
+    box-shadow:0 0 0 0 rgba(255,184,77,.65),0 0 22px rgba(255,184,77,.55);
+    animation:pulseNext 1.6s ease-out infinite}
+  .hotspot.next .ring::after{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:#ffd98a}
+  @keyframes pulseNext{0%{box-shadow:0 0 0 0 rgba(255,184,77,.65),0 0 22px rgba(255,184,77,.55)}
+    70%{box-shadow:0 0 0 22px rgba(255,184,77,0),0 0 22px rgba(255,184,77,.55)}
+    100%{box-shadow:0 0 0 0 rgba(255,184,77,0),0 0 22px rgba(255,184,77,.55)}}
+  .hotspot.next .tag{opacity:1;transform:translate(-50%,-115%);background:rgba(58,44,20,.95);
+    border-color:#ffd98a;color:#ffe9bd}
+  .hotspot.nudge .ring{animation:nudge .45s ease-in-out 3}
+  @keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
 
   .toast{position:absolute;left:50%;top:16px;transform:translate(-50%,-8px);z-index:8;
     background:linear-gradient(180deg,#3a2c14,#2a2010);color:var(--amber-soft);
@@ -160,7 +175,7 @@
   .winburst{animation:burst 1.6s ease-out both}
   @keyframes burst{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}
   @media (prefers-reduced-motion: reduce){
-    .bob,.flame,.steam,.smoke,.tail,.ripple,.hotspot .ring{animation:none}
+    .bob,.flame,.steam,.smoke,.tail,.ripple,.hotspot .ring,.hotspot.next .ring,.hotspot.nudge .ring{animation:none}
     #darto,#arm,#train{transition-duration:.01s}
   }
 </style>
@@ -172,7 +187,7 @@
       <h1>The Last Lantern</h1>
       <small>Pak Darto's Crossing — a rainy night, one crossing, one last train</small>
     </div>
-    <div class="objective" id="objective"><b>Objective:</b> Lower the barrier before the last freight train arrives.</div>
+    <div class="objective" id="objective"><b>Objective:</b> <b>Step 1 of 3</b> — search the desk drawer (left) for the brass key, then lower the barrier before the last freight train arrives.</div>
     <div class="steps" aria-label="Progress">
       <span class="step now" id="step1"><span class="dot">1</span>Key</span>
       <span class="step" id="step2"><span class="dot">2</span>Signal</span>
@@ -475,13 +490,13 @@
     <canvas id="rain" width="1280" height="720" aria-hidden="true"></canvas>
 
     <button class="hotspot" id="hsA" type="button" style="left:7%;top:56%;width:17%;height:22%" aria-label="Desk drawer">
-      <span class="ring"></span><span class="tag">🗄️ Desk Drawer</span>
+      <span class="ring"></span><span class="tag">1 · 🗄️ Desk Drawer</span>
     </button>
     <button class="hotspot" id="hsB" type="button" style="left:54.5%;top:24%;width:9%;height:42%" aria-label="Signal box">
-      <span class="ring"></span><span class="tag">🚦 Signal Box</span>
+      <span class="ring"></span><span class="tag">2 · 🚦 Signal Box</span>
     </button>
     <button class="hotspot" id="hsC" type="button" style="left:64%;top:20%;width:31%;height:56%" aria-label="Barrier mechanism, the way out">
-      <span class="ring"></span><span class="tag">🚧 Barrier Mechanism</span>
+      <span class="ring"></span><span class="tag">3 · 🚧 Barrier Mechanism</span>
     </button>
 
     <div class="toast" id="toast" role="status"></div>
@@ -641,10 +656,20 @@
     hsA.classList.toggle("done", state.hasKey);
     hsB.classList.toggle("done", state.boxOpen);
     hsC.classList.toggle("done", state.won);
+    /* next-step beacon: exactly one hotspot is "next" until the win */
+    hsA.classList.toggle("next", !state.hasKey && !state.won);
+    hsB.classList.toggle("next", state.hasKey && !state.boxOpen && !state.won);
+    hsC.classList.toggle("next", state.hasCrank && !state.won);
     if(state.won) setObjective("Complete — the last train crossed safely. 🎉");
-    else if(state.hasCrank) setObjective("Fit the crank handle and lower the barrier.");
-    else if(state.hasKey) setObjective("Unlock the signal box with the brass key.");
-    else setObjective("Lower the barrier before the last freight train arrives.");
+    else if(state.hasCrank) setObjective("<b>Step 3 of 3</b> — fit the crank handle at the barrier mechanism (right) and lower the barrier.");
+    else if(state.hasKey) setObjective("<b>Step 2 of 3</b> — unlock the signal box (middle) with the brass key.");
+    else setObjective("<b>Step 1 of 3</b> — search the desk drawer (left) for the brass key, then lower the barrier before the last freight train arrives.");
+  }
+  function nextHotspot(){ return !state.hasKey ? hsA : (!state.boxOpen ? hsB : hsC); }
+  function nudgeNext(){
+    var h=nextHotspot();
+    h.classList.remove("nudge"); void h.getBoundingClientRect(); h.classList.add("nudge");
+    setTimeout(function(){ h.classList.remove("nudge"); },1500);
   }
 
   /* ---------- walking ---------- */
@@ -683,6 +708,7 @@
     if(busy||state.won) return; beginAction(); lock(true); sfx("click");
     walkTo(SPOT.B,function(){
       if(!state.hasKey){
+        nudgeNext(); /* wrong order: bounce the desk-drawer beacon */
         padlock.classList.remove("shake"); void padlock.getBoundingClientRect(); padlock.classList.add("shake");
         say(["Locked tight. This signal box needs its brass key...",
              "Where did I put it? Perhaps the desk drawer in the post."],
@@ -711,6 +737,7 @@
     if(busy||state.won) return; beginAction(); lock(true); sfx("click");
     walkTo(SPOT.C,function(){
       if(!state.hasCrank){
+        nudgeNext(); /* wrong order: bounce the correct next beacon */
         socket.classList.remove("hint"); void socket.getBoundingClientRect(); socket.classList.add("hint");
         var lines = state.selected==="key"
           ? ["A key won't turn the barrier. I need the crank handle.",
@@ -777,7 +804,7 @@
   slotCrank.addEventListener("click",function(){ selectItem("crank"); });
 
   $("hintBtn").addEventListener("click",function(){
-    if(busy) return; sfx("click");
+    if(busy) return; sfx("click"); if(!state.won) nudgeNext();
     if(state.won) say(["All done. Time for ginger tea. 🍵"]);
     else if(!state.hasKey) say(["Hint: Pak Darto keeps small things in the desk drawer — click it."]);
     else if(!state.boxOpen) say(["Hint: Use the brass key on the green signal box."]);
@@ -890,31 +917,40 @@
       if(tries>300){ log.push("TIMEOUT step="+step+" busy="+busy+" won="+state.won); finish(); return; }
       setTimeout(function(){ waitFor(cond,cb,tries+1); },120);
     }
+    function beaconId(){ var n=document.querySelector(".hotspot.next"); return n?n.id:"none"; }
     function finish(){
       var el=$("test-result"); el.hidden=false;
-      var pass = state.won && state.hasKey && state.hasCrank && $("winPanel").classList.contains("show");
+      var pass = state.won && state.hasKey && state.hasCrank && $("winPanel").classList.contains("show")
+        && beaconSeq.join(",")==="hsA,hsA,hsB,hsB,hsC,none";
       el.textContent=(pass?"TEST PASS":"TEST FAIL")+" | "+log.join(" ; ");
       document.title=(pass?"TEST PASS":"TEST FAIL");
     }
+    var beaconSeq=[];
     resetGame(false); lock(false);
+    beaconSeq.push(beaconId()); /* opening: beacon on the drawer */
     actC(); /* wrong order first: barrier without crank */
     waitFor(function(){ return !busy; },function(){
+      beaconSeq.push(beaconId());
       log.push("C-first won="+state.won+" line="+dialogueText.textContent.slice(0,28));
       drain(); actB(); /* signal without key */
       waitFor(function(){ return !busy; },function(){
         log.push("B-locked boxOpen="+state.boxOpen);
         drain(); actA(); /* get key */
         waitFor(function(){ return !busy && state.hasKey; },function(){
+          beaconSeq.push(beaconId());
           log.push("A key="+state.hasKey);
           drain(); actC(); /* barrier with key only: still hint, no win */
           waitFor(function(){ return !busy; },function(){
+            beaconSeq.push(beaconId());
             log.push("C-key-only won="+state.won);
             drain(); actB(); /* unlock, get crank */
             waitFor(function(){ return !busy && state.hasCrank; },function(){
-              log.push("B crank="+state.hasCrank);
+              beaconSeq.push(beaconId());
+              log.push("B crank="+state.hasCrank+" beacon="+beaconSeq.join(">"));
               drain(); actC(); /* win */
               waitFor(function(){ return state.won && $("winPanel").classList.contains("show"); },function(){
-                log.push("C win="+state.won); finish();
+                beaconSeq.push(beaconId()); /* won: no beacon remains */
+                log.push("C win="+state.won+" beacon="+beaconSeq.join(">")); finish();
               });
             });
           });
